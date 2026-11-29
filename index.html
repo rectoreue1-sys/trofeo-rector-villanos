@@ -664,7 +664,7 @@ $('#fotos').addEventListener('click',async e=>{
   if(th){const f=FOTOS.find(x=>x.id===+th.dataset.f);if(!f)return;const u=fUrl(f.ruta);$('#foto').innerHTML='<div class="dlg"><img src="'+u+'" alt="Foto de la temporada '+f.temporada+'"><div class="row"><button type="button" class="btn" id="fdl">Descargar</button><button type="button" class="cerrar" id="fcl">Cerrar</button></div></div>';$('#fdl').onclick=()=>descargar(u,'trofeo-rectora-'+f.temporada.replace('/','-')+'-'+f.id+'.jpg');$('#fcl').onclick=()=>$('#foto').close();$('#foto').showModal();return}
   const d=e.target.closest('[data-del]');
   if(d&&confirm('¿Borrar esta foto?')){const f=FOTOS.find(x=>x.id===+d.dataset.del);if(!f)return;
-    try{await sbFetch('/storage/v1/object/fotos/'+f.ruta,{method:'DELETE',auth:true});await sbFetch('/rest/v1/fotos?id=eq.'+f.id,{method:'DELETE',auth:true});await cargarDatos()}catch(er){$('#fmsg').textContent='No se ha podido borrar: '+er.message}}
+    try{await sbFetch('/rest/v1/fotos?id=eq.'+f.id,{method:'DELETE',auth:true});let aviso='';try{await sbFetch('/storage/v1/object/fotos/'+f.ruta,{method:'DELETE',auth:true})}catch(e2){aviso=' El archivo sigue en el almacén (falta un permiso en Supabase).'}await cargarDatos();if(aviso)$('#fmsg').textContent='Foto quitada de la web.'+aviso}catch(er){$('#fmsg').textContent='No se ha podido borrar: '+er.message}}
 });
 $('#fotos').addEventListener('change',e=>{if(e.target.id==='fin'){const fs=[...e.target.files];e.target.value='';if(fs.length)subir(fs,$('#fts').value)}});
 $('#foto').addEventListener('click',e=>{if(e.target===$('#foto'))$('#foto').close()});
