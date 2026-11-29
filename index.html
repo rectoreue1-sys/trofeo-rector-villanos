@@ -295,7 +295,13 @@ const EQ=[
 {d:10,n:'Sergio Val',f:'ADC'},
 {d:11,n:'Javier Sanz',f:'No hay historia sin un personaje como él'},
 {d:12,n:'Sergio Marín',f:'No confundas mi silencio con debilidad'}]},
-{id:'vf',esc:'voley',sinGol:1,nombre:'Vóley',cat:'Femenino',fase:'Por confirmar',yo:'Enfermería Hu',equipos:['Enfermería Hu','Ccafd Hu','Magisterio Hu','Medicina Hu','Nutrición Hu','Odontología Hu','Politécnica Hu','Ramón Acín Hu'],partidos:[],goleadores:[],plantilla:[
+{id:'vf',esc:'voley',sinGol:1,nombre:'Vóley',cat:'Femenino',fase:'Fase Campus Huesca · Grupo único',yo:'Enfermería Hu',equipos:['Enfermería Hu','Ccafd Hu','Magisterio Hu','Medicina Hu','Odontología Hu','Politécnica Hu','Ramón Acín Hu'],partidos:[
+ {j:1,local:'Enfermería Hu',vis:'Ramón Acín Hu',fecha:'2027-01-19T18:00',campo:null,pista:'Pista 2',res:null},
+ {j:2,local:'Magisterio Hu',vis:'Enfermería Hu',fecha:'2027-01-26T19:30',campo:null,pista:'Pista 2',res:null},
+ {j:3,local:'Enfermería Hu',vis:'Medicina Hu',fecha:'2027-02-02T19:30',campo:null,pista:'Pista 2',res:null},
+ {j:4,local:'Politécnica Hu',vis:'Enfermería Hu',fecha:'2027-02-09T19:30',campo:null,pista:'Pista 2',res:null},
+ {j:6,local:'Enfermería Hu',vis:'Odontología Hu',fecha:'2027-02-23T16:30',campo:null,pista:'Pista 2',res:null},
+ {j:7,local:'Enfermería Hu',vis:'Ccafd Hu',fecha:'2027-03-02T16:30',campo:null,pista:'Pista 2',res:null}],goleadores:[],plantilla:[
 {n:'Claudia Alás',f:'El factor X'},
 {n:'Marta Bermejo',f:'El silencio antes del impacto'},
 {n:'Lorena Garcés',f:'Nació para jugar en primera línea'},
@@ -313,7 +319,13 @@ const EQ=[
 {n:'Belén Sarasa',f:'No juega para gustar. Juega para destruir'},
 {n:'Marina Sipán',f:'Su pasado es un expediente clasificado'},
 {n:'Paula Solsona',f:'La villana que nadie vio venir'}]},
-{id:'fsf',esc:'fut',nombre:'Fútbol sala',cat:'Femenino',fase:'Por confirmar',yo:'Enfermería Hu',equipos:['Enfermería Hu','Ccafd Hu','Magisterio Hu','Nutrición Hu','Odontología Hu','Ramón Acín Hu'],partidos:[],goleadores:[],plantilla:[
+{id:'fsf',esc:'fut',nombre:'Fútbol sala',cat:'Femenino',fase:'Fase Campus Huesca · Grupo único',yo:'Enfermería Hu',equipos:['Enfermería Hu','Ccafd Hu','Magisterio Hu','Nutrición Hu','Odontología Hu','Politécnica Hu','Ramón Acín Hu'],partidos:[
+ {j:1,local:'Enfermería Hu',vis:'Politécnica Hu',fecha:'2027-01-27T18:00',campo:null,pista:'Pista completa',res:null},
+ {j:3,local:'Enfermería Hu',vis:'Ccafd Hu',fecha:'2027-02-11T20:00',campo:null,pista:'Pista completa',res:null},
+ {j:4,local:'Magisterio Hu',vis:'Enfermería Hu',fecha:'2027-02-17T19:00',campo:null,pista:'Pista completa',res:null},
+ {j:5,local:'Enfermería Hu',vis:'Odontología Hu',fecha:'2027-02-25T20:00',campo:null,pista:'Pista completa',res:null},
+ {j:6,local:'Nutrición Hu',vis:'Enfermería Hu',fecha:'2027-03-04T20:00',campo:null,pista:'Pista completa',res:null},
+ {j:7,local:'Enfermería Hu',vis:'Ramón Acín Hu',fecha:'2027-03-17T18:00',campo:null,pista:'Pista completa',res:null}],goleadores:[],plantilla:[
 {n:'Ariadna Sancho',f:'Hay historias que estaban destinadas a ocurrir',rol:'Portera'},
 {n:'Martina Alastuey',f:'Está aquí para cambiar la historia'},
 {n:'Carolina Aparicio',f:'La protagonista que nadie vio venir'},
@@ -402,7 +414,7 @@ const when=p=>p.fecha?+new Date(p.fecha):8.64e15;
 const proximo=eq=>eq.partidos.filter(x=>!x.res).sort((a,b)=>when(a)-when(b))[0]||null;
 const linea=(eq,p)=>mine(eq,p.local)+vs+mine(eq,p.vis);
 const SEDES={campo:{i:'campo',s:'Fútbol 11 masculino',n:'Campo de Fútbol de la Universidad',u:'https://maps.app.goo.gl/yFtPygAiQvR4vhHi7?g_st=ic'},pab:{i:'pab',s:'Fútbol sala masculino y femenino · Vóley femenino',n:'Pabellón Río Isuela',u:'https://maps.app.goo.gl/KS1C98hVqoJA8xXU8?g_st=ic'}};
-const sede=(eq,p)=>{if(p.campo)return esc(p.campo);const v=SEDES[eq.id==='f11m'?'campo':'pab'];return '<a class="sede" href="'+v.u+'" target="_blank" rel="noopener">'+esc(v.n)+'</a>'};
+const sede=(eq,p)=>{if(p.campo)return esc(p.campo);const v=SEDES[eq.id==='f11m'?'campo':'pab'];return '<a class="sede" href="'+v.u+'" target="_blank" rel="noopener">'+esc(v.n)+'</a>'+(p.pista?' · '+esc(p.pista):'')};
 const donde=()=>Object.values(SEDES).map((v,i)=>'<div class="card sede-c"'+(i===0?' id="s-donde"':'')+'><a href="'+v.u+'" target="_blank" rel="noopener"><img src="'+IMG[v.i]+'" alt="'+esc(v.n)+'" loading="lazy"></a><small class="lbl2">Dónde jugamos</small><h3>'+esc(v.n)+'</h3><p class="meta2" style="margin:0">'+esc(v.s)+'</p><a class="como" href="'+v.u+'" target="_blank" rel="noopener">Cómo llegar ↗</a></div>').join('');
 const nm=(eq,n)=>n===eq.yo?'<em>'+esc(n)+'</em>':esc(n);
 const crest=(eq,n)=>'<img class="cr" src="'+(n===eq.yo?IMG[eq.esc]:IMG.gen)+'" alt="">';
