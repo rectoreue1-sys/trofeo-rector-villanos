@@ -241,6 +241,12 @@ label{display:grid;gap:4px;font-size:.82rem;color:var(--dim)}
 .arow .full{grid-column:1/-1}
 .chk{display:flex;align-items:center;gap:6px;flex-direction:row;color:var(--bone)}
 #adminlink{color:var(--dim);font-size:.75rem}
+.pd[data-pj],.rk li[data-pj]{cursor:pointer}
+.pd[data-pj]:hover,.pd[data-pj]:focus-visible,.rk li[data-pj]:hover,.rk li[data-pj]:focus-visible{outline:none;border-color:var(--yellow)}
+.rk li[data-pj]{padding:6px 8px;border:1px solid transparent;border-radius:10px}
+.tg{display:inline-block;margin-right:12px}.tg:hover{color:var(--yellow)}
+.pj{transition:box-shadow .3s,border-color .3s}
+.pj.foco{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow),0 0 26px rgba(242,229,46,.5)}
 </style>
 </head>
 <body>
@@ -420,7 +426,7 @@ function render(id){
   const gl=eq.goleadores.slice().sort((a,b)=>b.g-a.g),gmax=gl.length?gl[0].g:1;
   const dors=n=>{const x=eq.plantilla.find(p=>p.n===n);return x&&x.d?x.d:''};
   const gol=gl.length?'<ol class="gl">'+gl.map((g,i)=>{const d=dors(g.n);return '<li class="'+(i===0?'gtop':'')+'">'+(d!==''?'<b class="dz">'+d+'</b>':'')+'<div class="gw"><span class="nm">'+esc(g.n)+'</span>'+(i===0?'<em class="mg">'+(eq.cat==='Femenino'?'Máxima goleadora':'Máximo goleador')+'</em>':'')+'<div class="vb"><i style="width:'+Math.round(g.g/gmax*100)+'%"></i></div></div><span class="gn"><b>'+g.g+'</b><small>'+(g.g===1?'gol':'goles')+'</small></span></li>'}).join('')+'</ol>':'<p class="empty">Aún no hay goles. Todo por escribir.</p>';
-  const rep=eq.plantilla.length?eq.plantilla.map(p=>'<div class="pj'+(p.rol?' gk':'')+'">'+(p.rol?'<small class="rol">'+esc(p.rol)+'</small>':'')+(p.d?'<b>'+esc(p.d)+'</b>':'')+'<span>'+esc(p.n)+'</span><i>«'+esc(p.f)+'»</i></div>').join(''):
+  const rep=eq.plantilla.length?eq.plantilla.map(p=>'<div class="pj'+(p.rol?' gk':'')+'" data-n="'+esc(p.n)+'">'+(p.rol?'<small class="rol">'+esc(p.rol)+'</small>':'')+(p.d?'<b>'+esc(p.d)+'</b>':'')+'<span>'+esc(p.n)+'</span><i>«'+esc(p.f)+'»</i></div>').join(''):
     '<div class="pj" style="opacity:.55"><b>10</b><span>Nombre Apellido</span><i>Ejemplo de ficha: su frase de personaje</i></div>';
   const gb=eq.grupoB?'<div class="card full"><h3>Grupo B · posibles rivales en la fase siguiente</h3>'+(eq.grupoB.length?'<p class="t">'+eq.grupoB.map(esc).join(' · ')+'</p>':'<p class="empty">Equipos del otro grupo por confirmar.</p>')+(eq.fin?'<p class="empty" style="margin-top:10px">'+esc(eq.fin)+'</p>':'')+'</div>':'';
   $('#view').innerHTML='<div class="head hd"><img class="big" src="'+IMG[eq.esc]+'" alt=""><div><h2>'+esc(eq.nombre)+' · '+esc(eq.cat)+'</h2><p>'+esc(eq.fase)+'</p></div>'+(CFG.demo?'<em class="demo" style="margin-left:auto">Datos de prueba</em>':'')+'</div>'+
@@ -480,7 +486,7 @@ function indice(){
   const e=EQ.find(x=>x.id===cur);let it;
   if(!e)it=[['Calendario','s-cal'],['Equipos','s-equipos'],['Dónde jugamos','s-donde']];
   else{it=[['Cartelera','s-cartelera'],['Clasificación','s-clasif']];if(!e.sinGol)it.push([e.cat==='Femenino'?'Goleadoras':'Goleadores','s-goles']);it.push(['Calendario','s-cal'],['Reparto','s-reparto'])}
-  it.push(['Los antihéroes','mvp'],['La saga','lasaga']);
+  it.push(['Los antihéroes','mvp'],['La saga','lasaga'],['Fotos de la afición','fotos']);
   $('#sti').textContent=e?e.nombre+' · '+e.cat:'Sala Polivalente';
   $('#sidx').innerHTML=it.map(x=>'<a href="#'+x[1]+'" data-t="'+x[1]+'">'+x[0]+'</a>').join('');
 }
@@ -545,10 +551,11 @@ const MVP={demo:CFG.demo,lista:!CFG.demo?[]:[
 {n:'Paula Mediano',e:'fsf',v:47},{n:'Marcos Villalba',e:'fsm',v:41},{n:'Lucía Puyó',e:'vf',v:38},{n:'Carlos Abad',e:'f11m',v:33},{n:'Ariadna Sancho',e:'fsf',v:29},
 {n:'Jorge Navarrete',e:'f11m',v:24},{n:'Eva López',e:'vf',v:21},{n:'Arturo Vicente',e:'fsm',v:17},{n:'Alba Castro',e:'fsf',v:12},{n:'Sergio Marín',e:'f11m',v:9}]};
 function hof(){
-  const L=MVP.lista.slice().sort((a,b)=>b.v-a.v).slice(0,10),max=L.length?L[0].v:1;
+  const por={};MVP.lista.forEach(x=>{const o=por[x.n]||(por[x.n]={n:x.n,v:0,best:x});o.v+=x.v;if(x.v>o.best.v)o.best=x});
+  const L=Object.values(por).map(o=>({n:o.n,v:o.v,e:o.best.e,eqs:EQ.filter(q=>q.plantilla.some(j=>j.n===o.n)).map(q=>q.id)})).sort((a,b)=>b.v-a.v||a.n.localeCompare(b.n)).slice(0,10),max=L.length?L[0].v:1;
   const tag=id=>{const e=EQ.find(x=>x.id===id);return '<img class="tb" src="'+IMG[e.esc]+'" alt=""> '+esc(e.nombre)+' · '+esc(e.cat.toLowerCase())};
-  const pod=L.slice(0,3).map((p,i)=>'<div class="pd p'+(i+1)+'"><b class="pn">'+(i+1)+'</b><span class="nm">'+esc(p.n)+'</span><small>'+tag(p.e)+'</small><span class="vt"><b>'+p.v+'</b> votos</span></div>').join('');
-  const rest=L.slice(3).map((p,i)=>'<li><b class="pos">'+(i+4)+'</b><div class="who"><span class="nm">'+esc(p.n)+'</span><small>'+tag(p.e)+'</small><div class="vb"><i style="width:'+Math.round(p.v/max*100)+'%"></i></div></div><span class="vt"><b>'+p.v+'</b> votos</span></li>').join('');
+  const pod=L.slice(0,3).map((p,i)=>'<div class="pd p'+(i+1)+'" data-pe="'+p.e+'" data-pj="'+esc(p.n)+'" tabindex="0" role="button"><b class="pn">'+(i+1)+'</b><span class="nm">'+esc(p.n)+'</span><small>'+tags(p)+'</small><span class="vt"><b>'+p.v+'</b> votos</span></div>').join('');
+  const rest=L.slice(3).map((p,i)=>'<li data-pe="'+p.e+'" data-pj="'+esc(p.n)+'" tabindex="0" role="button"><b class="pos">'+(i+4)+'</b><div class="who"><span class="nm">'+esc(p.n)+'</span><small>'+tags(p)+'</small><div class="vb"><i style="width:'+Math.round(p.v/max*100)+'%"></i></div></div><span class="vt"><b>'+p.v+'</b> votos</span></li>').join('');
   $('#hof').innerHTML='<div class="hofh"><span>Ranking de la facultad</span>'+(MVP.demo?'<em class="demo">Datos de prueba</em>':'')+'</div>'+
     (L.length?'<div class="pod">'+pod+'</div>'+(rest?'<ol class="rk">'+rest+'</ol>':''):'<p class="empty">Aún no hay votos. Todo por decidir.</p>')+
     abiertas()+'<p class="empty" style="margin-top:16px">Un voto por partido y dispositivo. Se vota desde que empieza el partido y durante 3 días.</p>';
@@ -631,7 +638,18 @@ async function enviarVoto(id,jug){
   }
 }
 $('#vote').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)enviarVoto(+$('#vote').dataset.id,b.dataset.j)});
-$('#hof').addEventListener('click',e=>{const b=e.target.closest('[data-vote]');if(b)abrirVoto(+b.dataset.vote)});
+function tags(p){return p.eqs.map(id=>{const e=EQ.find(x=>x.id===id);return '<span class="tg" data-pe="'+id+'" data-pj="'+esc(p.n)+'"><img class="tb" src="'+IMG[e.esc]+'" alt=""> '+esc(e.nombre)+' · '+esc(e.cat.toLowerCase())+'</span>'}).join('')}
+function irAJugador(eid,nombre){
+  render(eid);
+  const t=[...document.querySelectorAll('#s-reparto .pj')].find(x=>x.dataset.n===nombre),el=t||$('#s-reparto');
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  if(t){t.classList.add('foco');setTimeout(()=>t.classList.remove('foco'),2800)}
+}
+$('#hof').addEventListener('click',e=>{
+  const b=e.target.closest('[data-vote]');if(b){abrirVoto(+b.dataset.vote);return}
+  const j=e.target.closest('[data-pj]');if(j)irAJugador(j.dataset.pe,j.dataset.pj);
+});
+$('#hof').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const j=e.target.closest('[data-pj]');if(j&&e.target===j){e.preventDefault();irAJugador(j.dataset.pe,j.dataset.pj)}});
 
 /* ---------- Fotos de La saga ---------- */
 function fUrl(r){return SB.url+'/storage/v1/object/public/fotos/'+r.split('/').map(encodeURIComponent).join('/')}
