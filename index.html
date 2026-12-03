@@ -279,6 +279,14 @@ label{display:grid;gap:4px;font-size:.82rem;color:var(--dim)}
 .ib:hover img,.ib:focus-visible img{box-shadow:0 0 0 2px var(--yellow)}
 .ib:focus-visible{outline:none}
 .leg .ib{margin:0 10px 0 0}.leg .ib img{width:24px;height:24px}
+.m>.pte,.m>.res{grid-row:1/span 2;grid-column:3;align-self:center}
+.pte.live{color:#ff3b30;border-color:#ff3b30}.pte.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:5px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.pte.live i{animation:none}}
+.pte.pr{color:#e8a33a;border-color:#e8a33a}
+.pill{display:inline-block;background:var(--yellow);color:var(--black);border-radius:99px;padding:1px 9px;font-size:.72rem;font-weight:600;margin-top:4px}.pill.o{background:none;color:var(--yellow);border:1px solid var(--yellow)}
+.f{display:inline-flex;gap:3px;vertical-align:middle}.f i{width:18px;height:18px;border-radius:5px;font:600 .65rem/18px Inter,sans-serif;text-align:center;font-style:normal}
+.fv{background:var(--yellow);color:var(--black)}.fe{border:1px solid var(--bone);color:var(--bone)}.fd{background:#26261f;color:var(--dim)}
+td.fl,th.fl{text-align:left}
 </style>
 </head>
 <body>
@@ -423,9 +431,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const sh=eq=>'<img class="sh" src="'+IMG[eq.esc]+'" alt="">';
 const mine=(eq,n)=>n===eq.yo?'<em>'+sh(eq)+esc(n)+'</em>':esc(n);
 
-function tabla(eq0){const eq=Object.assign({},eq0,{partidos:eq0.partidos.concat(eq0.otros||[])});
+function tabla(eq0){const eq=Object.assign({},eq0,{partidos:eq0.partidos.concat(eq0.otros||[]).sort((a,b)=>(inicioPartido(a)||0)-(inicioPartido(b)||0)||(a.j||0)-(b.j||0))});
   const m={};
-  const add=n=>{if(!m[n])m[n]={n:n,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0}};
+  const add=n=>{if(!m[n])m[n]={n:n,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0,f:[]}};
   eq.equipos.forEach(add);
   eq.partidos.forEach(p=>{
     add(p.local);add(p.vis);
@@ -433,6 +441,7 @@ function tabla(eq0){const eq=Object.assign({},eq0,{partidos:eq0.partidos.concat(
     const a=p.res[0],b=p.res[1],L=m[p.local],V=m[p.vis];
     L.pj++;V.pj++;L.gf+=a;L.gc+=b;V.gf+=b;V.gc+=a;
     if(a>b){L.g++;V.p++;L.pts+=3}else if(a<b){V.g++;L.p++;V.pts+=3}else{L.e++;V.e++;L.pts++;V.pts++}
+    L.f.push(a>b?'V':a<b?'D':'E');V.f.push(a>b?'D':a<b?'V':'E');
   });
   return Object.values(m).sort((x,y)=>y.pts-x.pts||(y.gf-y.gc)-(x.gf-x.gc)||y.gf-x.gf);
 }
@@ -450,11 +459,11 @@ function render(id){
   const tb=tabla(eq);
   const par=eq.partidos.length?eq.partidos.map(p=>
     '<div class="m"><span class="j">'+jl(p.j)+'</span><span class="t tc">'+crest(eq,p.local)+nm(eq,p.local)+' <span style="color:var(--dim)">vs</span> '+nm(eq,p.vis)+crest(eq,p.vis)+'</span>'+
-    (p.res?'<span class="res">'+p.res[0]+' - '+p.res[1]+'</span>':'<span class="pte">'+hora(p)+'</span>')+
-    '<span class="meta">'+fmt(p.fecha)+' · '+sede(eq,p)+votoBtn(eq,p)+calBtn(eq,p)+'</span></div>').join(''):
+    (p.res?'<span class="res">'+p.res[0]+' - '+p.res[1]+'</span>':estado(eq,p))+
+    '<span class="meta">'+fmt(p.fecha)+' · '+sede(eq,p)+votoBtn(eq,p)+calBtn(eq,p)+mvpInfo(eq,p)+'</span></div>').join(''):
     '<p class="empty">El calendario aún se está escribiendo.</p>';
-  const cla=tb.length?'<div class="scroll"><table><tr><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Pts</th></tr>'+
-    tb.map(r=>'<tr'+(r.n===eq.yo?' class="me"':'')+'><td><img class="sh" src="'+(r.n===eq.yo?IMG[eq.esc]:IMG.gen)+'" alt="">'+esc(r.n)+'</td><td>'+r.pj+'</td><td>'+r.g+'</td><td>'+r.e+'</td><td>'+r.p+'</td><td>'+r.gf+'</td><td>'+r.gc+'</td><td>'+r.pts+'</td></tr>').join('')+'</table></div>':
+  const cla=tb.length?'<div class="scroll"><table><tr><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Pts</th><th class="fl">Forma</th></tr>'+
+    tb.map(r=>'<tr'+(r.n===eq.yo?' class="me"':'')+'><td><img class="sh" src="'+(r.n===eq.yo?IMG[eq.esc]:IMG.gen)+'" alt="">'+esc(r.n)+'</td><td>'+r.pj+'</td><td>'+r.g+'</td><td>'+r.e+'</td><td>'+r.p+'</td><td>'+r.gf+'</td><td>'+r.gc+'</td><td>'+r.pts+'</td><td class="fl"><span class="f">'+r.f.map(c=>'<i class="f'+c.toLowerCase()+'">'+c+'</i>').join('')+'</span></td></tr>').join('')+'</table></div>':
     '<p class="empty">La clasificación aparecerá con el primer pitido.</p>';
   const gl=eq.goleadores.slice().sort((a,b)=>b.g-a.g),gmax=gl.length?gl[0].g:1;
   const dors=n=>{const x=eq.plantilla.find(p=>p.n===n);return x&&x.d?x.d:''};
@@ -463,8 +472,8 @@ function render(id){
     '<div class="pj" style="opacity:.55"><b>10</b><span>Nombre Apellido</span><i>Ejemplo de ficha: su frase de personaje</i></div>';
   const gb=eq.grupoB?'<div class="card full"><h3>Grupo B · posibles rivales en la fase siguiente</h3>'+(eq.grupoB.length?'<p class="t">'+eq.grupoB.map(esc).join(' · ')+'</p>':'<p class="empty">Equipos del otro grupo por confirmar.</p>')+(eq.fin?'<p class="empty" style="margin-top:10px">'+esc(eq.fin)+'</p>':'')+'</div>':'';
   $('#view').innerHTML='<div class="head hd"><img class="big" src="'+IMG[eq.esc]+'" alt=""><div><h2>'+esc(eq.nombre)+' · '+esc(eq.cat)+'</h2><p>'+esc(eq.fase)+'</p></div>'+(CFG.demo?'<em class="demo" style="margin-left:auto">Datos de prueba</em>':'')+'</div>'+
-   '<div class="grid"><div class="card" id="s-cartelera"><h3>Cartelera</h3>'+par+'</div><div class="card" id="s-clasif"><h3>Clasificación</h3>'+cla+'</div>'+
-   (eq.sinGol?'':'<div class="card" id="s-goles"><h3>'+(eq.cat==='Femenino'?'Goleadoras':'Goleadores')+'</h3>'+gol+'</div>')+'<div class="card full" id="s-cal"><h3>Calendario</h3>'+cal([eq],eq.id)+'</div><div class="card full" id="s-reparto"><h3>Reparto</h3><div class="cast">'+rep+'</div></div>'+gb+'</div>';
+   '<div class="grid"><div class="card full" id="s-cartelera"><h3>Cartelera</h3>'+par+'</div><div class="card full" id="s-clasif"><h3>Clasificación</h3>'+cla+'</div>'+
+   (eq.sinGol?'':'<div class="card full" id="s-goles"><h3>'+(eq.cat==='Femenino'?'Goleadoras':'Goleadores')+'</h3>'+gol+'</div>')+'<div class="card full" id="s-cal"><h3>Calendario</h3>'+cal([eq],eq.id)+'</div><div class="card full" id="s-reparto"><h3>Reparto</h3><div class="cast">'+rep+'</div></div>'+gb+'</div>';
 }
 $('#tabs').innerHTML='<button role="tab" data-id="res"><svg class="ti" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg><span class="tt"><b>Sala</b><small>Polivalente</small></span></button>'+EQ.map(e=>'<button role="tab" data-id="'+e.id+'"><img class="tb" src="'+IMG[e.esc]+'" alt=""><span class="tt"><b>'+esc(e.nombre)+'</b><small>'+esc(e.cat.toLowerCase())+'</small></span></button>').join('');
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)render(b.dataset.id)};
@@ -628,7 +637,7 @@ function madToISO(s){const a=Date.parse(s+':00Z');let u=a;for(let i=0;i<2;i++){c
 
 async function cargarDatos(){
   const t=p=>p.catch(()=>null);
-  const [pa,go,rk,fo]=await Promise.all([t(sbFetch('/rest/v1/partidos?select=*&order=jornada.asc')),t(sbFetch('/rest/v1/goleadores?select=*')),t(sbFetch('/rest/v1/ranking_mvp?select=*')),t(sbFetch('/rest/v1/fotos?select=*&order=creado.desc'))]);
+  const [pa,go,rk,fo,vp]=await Promise.all([t(sbFetch('/rest/v1/partidos?select=*&order=jornada.asc')),t(sbFetch('/rest/v1/goleadores?select=*')),t(sbFetch('/rest/v1/ranking_mvp?select=*')),t(sbFetch('/rest/v1/fotos?select=*&order=creado.desc')),t(sbFetch('/rest/v1/votos_por_partido?select=*'))]);
   DB.ok=pa!==null;
   if(pa){EQ.forEach(e=>{
     const r=pa.filter(x=>x.equipo===e.id);e.filas=r;if(!r.length)return;
@@ -638,6 +647,7 @@ async function cargarDatos(){
   if(go)EQ.forEach(e=>{e.goleadores=go.filter(x=>x.equipo===e.id).map(x=>({n:x.jugador,g:x.goles}))});
   if(rk)MVP.lista=rk.filter(x=>{const e=EQ.find(q=>q.id===x.equipo);return e&&e.plantilla.some(p=>p.n===x.jugador)}).map(x=>({n:x.jugador,e:x.equipo,v:x.votos}));
   if(fo)FOTOS=fo;
+  if(vp){VPP={};vp.forEach(x=>{(VPP[x.partido_id]=VPP[x.partido_id]||[]).push(x)})}
   refrescar();
 }
 function refrescar(){render(cur);nextHero();cd();hof();pintarFotos()}
@@ -794,6 +804,26 @@ $('#adm').addEventListener('submit',async e=>{
   catch(er){msgA('Correo o contraseña incorrectos.')}
 });
 
+let VPP={};
+function durMin(e){return e.id==='f11m'?120:e.id==='vf'?90:60}
+function estadoP(e,p){
+  const t=inicioPartido(p);if(!t)return ['pte',hora(p)];
+  const n=Date.now(),f=t+durMin(e)*60000;
+  if(n>=t&&n<f)return ['pte live','<i></i>EN JUEGO'];
+  if(n>=f)return ['pte pr','PTE DE RESULTADO'];
+  return ['pte',hora(p)];
+}
+function estado(e,p){const s=estadoP(e,p);return '<span class="'+s[0]+'" data-est="'+e.id+':'+p.j+'">'+s[1]+'</span>'}
+function tickEstados(){document.querySelectorAll('[data-est]').forEach(el=>{const a=el.dataset.est.split(':'),e=EQ.find(x=>x.id===a[0]),p=e&&e.partidos.find(x=>String(x.j)===a[1]);if(!p||p.res)return;const s=estadoP(e,p);el.className=s[0];el.innerHTML=s[1]})}
+setInterval(tickEstados,30000);
+function mvpInfo(e,p){
+  if(!p.id||!p.ts)return '';const n=Date.now(),cierra=p.ts+3*864e5;
+  if(n<p.ts)return '';
+  if(n<cierra){const h=Math.ceil((cierra-n)/36e5),d=Math.round(h/24);return '<br><span class="pill o">Votación abierta · cierra en '+(h>=24?d+(d===1?' día':' días'):h+' h')+'</span>'}
+  const v=(VPP[p.id]||[]).slice().sort((a,b)=>b.votos-a.votos);if(!v.length)return '';
+  const top=v.filter(x=>x.votos===v[0].votos);
+  return '<br><span class="pill">★ MVP · '+top.map(x=>esc(x.jugador)).join(' y ')+' · '+v[0].votos+(v[0].votos===1?' voto':' votos')+'</span>';
+}
 function jl(j){return j==null?'–':'J'+j}
 function hora(p){return p.fecha?p.fecha.slice(11,16):'–:–'}
 /* ---------- Enlaces directos por pestaña ---------- */
