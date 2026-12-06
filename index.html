@@ -283,9 +283,9 @@ label{display:grid;gap:4px;font-size:.82rem;color:var(--dim)}
 .ib.big img{width:68px;height:68px}
 .vpend{border:1px solid var(--yellow);border-radius:14px;padding:4px 14px 2px;margin:0 0 18px;background:rgba(242,229,46,.06)}.vpend .lbl{color:var(--yellow);margin:10px 0 2px}
 @keyframes parp{50%{opacity:.3}}
-#sidx a.pend{color:var(--yellow);animation:parp 1.1s ease-in-out infinite}#sidx a.pend::after{content:"Vota";margin-left:8px;font-size:.68rem;background:var(--yellow);color:var(--black);padding:2px 8px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase}
-#menu{position:relative}#menu.pend::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--black);animation:parp 1.1s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){#sidx a.pend,#menu.pend::after{animation:none}}
+#sidx a.votar{color:var(--yellow);animation:parp 1.1s ease-in-out infinite}#sidx a.votar::after{content:"Vota";margin-left:8px;font-size:.68rem;background:var(--yellow);color:var(--black);padding:2px 8px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase}
+#menu{position:relative}#menu.votar::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--black);animation:parp 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#sidx a.votar,#menu.votar::after{animation:none}}
 .ib:hover img,.ib:focus-visible img{box-shadow:0 0 0 2px var(--yellow)}
 .ib:focus-visible{outline:none}
 .ib.busy{opacity:.45;pointer-events:none}
@@ -326,6 +326,10 @@ td.fl,th.fl{text-align:left}
 .lr img{width:46px;height:46px;flex:0 0 auto}.lr b{display:block;color:var(--bone)}.lr p{margin:2px 0 0;color:var(--dim)}.cf{margin-top:26px}
 .saga [data-ch]{cursor:pointer}.saga .poster:hover,.saga .poster:focus-visible{border-color:var(--yellow);outline:none}.vl{display:inline-block;margin-top:6px;color:var(--yellow);font-size:.78rem;font-weight:600}
 .gi{width:22px;height:22px;vertical-align:middle;border-radius:50%}
+.ill img{width:54px;height:54px;border-radius:50%}.ill img.ge{width:auto;height:30px;border-radius:0}.gi.ge{width:auto;height:16px;border-radius:0;margin:0 2px}
+.gp{display:inline-block;background:var(--yellow);color:var(--black);border-radius:99px;padding:0 9px;font-size:.78rem;font-weight:600;white-space:nowrap}.gp.r{background:none;color:#ff3b30;border:1px solid #ff3b30}.gp.a{background:none;color:#e8a33a;border:1px solid #e8a33a}
+.gd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--yellow);vertical-align:middle;margin:0 2px}.gqi li .gi{margin:0 2px}
+.nx[data-go]{cursor:pointer}.nx[data-go]:hover{background:#1a1a14}.nx[data-go]:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -581,9 +585,9 @@ function indice(){
   if(!e)it=[['Calendario','s-cal'],['Equipos','s-equipos'],['Dónde jugamos','s-donde']];
   else{it=[['Cartelera','s-cartelera'],['Clasificación','s-clasif']];if(!e.sinGol)it.push([e.cat==='Femenino'?'Goleadoras':'Goleadores','s-goles']);it.push(['Calendario','s-cal'],['Reparto','s-reparto'])}
   it.push(['Los antihéroes','mvp'],['La saga','lasaga'],['Guía de la web','guia']);
-  $('#menu').classList.toggle('pend',hayPend());
+  $('#menu').classList.toggle('votar',hayPend());
   $('#sti').textContent=e?e.nombre+' · '+e.cat:'Sala Polivalente';
-  $('#sidx').innerHTML=it.map(x=>'<a href="#'+x[1]+'" data-t="'+x[1]+'"'+(x[1]==='mvp'&&hayPend()?' class="pend"':'')+'>'+x[0]+'</a>').join('');
+  $('#sidx').innerHTML=it.map(x=>'<a href="#'+x[1]+'" data-t="'+x[1]+'"'+(x[1]==='mvp'&&hayPend()?' class="votar"':'')+'>'+x[0]+'</a>').join('');
 }
 const side=$('#side'),scrim=$('#scrim');
 function abrir(v){side.classList.toggle('open',v);scrim.hidden=!v;$('#menu').setAttribute('aria-expanded',String(v));side.setAttribute('aria-hidden',String(!v));if(v)$('#sclose').focus()}
@@ -595,7 +599,7 @@ function proximoGlobal(){let b=null;EQ.forEach(e=>e.partidos.forEach(p=>{const t
 function nextHero(){
   const b=proximoGlobal();let x=b?{e:b.e,p:b.p}:null;
   if(!x){const c=EQ.map(e=>({e:e,p:proximo(e)})).filter(y=>y.p&&!y.p.fecha);x=c[0]||null}
-  $('#next').innerHTML=x?'<div class="nx"><small>Próximo partido · '+esc(x.e.nombre)+' '+esc(x.e.cat.toLowerCase())+(CFG.demo?' · datos de prueba':'')+'</small>'+fila(x.e,x.p,'<span class="vsx">vs</span>')+'<div class="meta2" style="text-align:center">'+fmt(x.p.fecha)+' · '+sede(x.e,x.p)+'</div></div>':'';
+  $('#next').innerHTML=x?'<div class="nx" data-go="'+x.e.id+'" tabindex="0" role="button"><small>Próximo partido · '+esc(x.e.nombre)+' '+esc(x.e.cat.toLowerCase())+(CFG.demo?' · datos de prueba':'')+'</small>'+fila(x.e,x.p,'<span class="vsx">vs</span>')+'<div class="meta2" style="text-align:center">'+fmt(x.p.fecha)+' · '+sede(x.e,x.p)+'</div><span class="vl" style="display:block;text-align:center">Ver partido ›</span></div>':'';
 }
 function resumen(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id==='res'));
@@ -607,6 +611,9 @@ function resumen(){
   }).join('')+donde()+'</div>';
 }
 $('#view').onclick=e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-go]');if(c){render(c.dataset.go);return}const d=e.target.closest('[data-cal]');if(d){showDay(d);return}const ic=e.target.closest('[data-ical]');if(ic){icalUno(ic.dataset.ical);return}const ia=e.target.closest('[data-ical-all]');if(ia){icalTodos(ia.dataset.icalAll);return}const tc=e.target.closest('[data-card]');if(tc){tarjetaClick(tc.dataset.card,tc);return}const vb=e.target.closest('[data-vote]');if(vb)abrirVoto(+vb.dataset.vote)};
+const irNx=c=>{render(c.dataset.go);$('#tabs').scrollIntoView({behavior:'smooth'})};
+$('#next').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-go]');if(c)irNx(c)});
+$('#next').addEventListener('keydown',e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-go]');if(c&&e.key==='Enter')irNx(c)});
 $('#view').onkeydown=e=>{if(e.target.closest('a'))return;const c=e.target.closest('[data-go]');if(c&&e.key==='Enter')render(c.dataset.go)};
 document.querySelectorAll('.eue').forEach(i=>i.src=IMG.eue);
 document.querySelector('#hof').style.setProperty('--mv','url('+IMG.mvp+')');
@@ -878,17 +885,21 @@ function mvpInfo(e,p){
 }
 function jl(j){return j==null?'–':'J'+j}
 function hora(p){return p.fecha?p.fecha.slice(11,16):'–:–'}
-const G=[['Muévete por la web','Cuatro equipos, una sola web.','<i class="on">Sala</i><i>F11</i><i>FS-M</i><i>Vóley</i><i>FS-F</i><i>☰ Índice</i>',['Arriba eliges la Sala Polivalente o un deporte','Pulsa el logo EUE y salta a cualquier apartado','Compartir envía el enlace de la pestaña en la que estás']],
-['Lee la cartelera','Cada partido, de un vistazo.','<i>18:00</i><i class="on">2 - 1</i><i class="lv">● EN JUEGO</i><i class="ps">PTE DE RESULTADO</i>',['El recuadro muestra la hora hasta que se juega','«En juego» marca el partido que se está disputando','«PTE de resultado» espera a que se publique el marcador','Pulsa el pabellón para abrir Google Maps']],
-['Mira el calendario','Los días con partido, marcados.','<i class="dd">5</i><i class="dd d2">12</i><i>31</i>',['Un círculo amarillo es un partido, un doble círculo son dos o más','Toca un día para ver los detalles','El icono del calendario lo añade a tu móvil con aviso 1 hora antes']],
-['Vota al MVP','Tú decides quién es el antihéroe.','<i class="on">VOTA MVP</i>',['Si hay una votación abierta, «Los antihéroes» parpadea en amarillo en el menú','Pulsa la insignia que sale arriba del todo en Los antihéroes, o la del propio partido','Elige a la jugadora o jugador','Un voto por partido y dispositivo, hasta 3 días después del pitido inicial']],
+const gi=(k,c)=>'<img class="gi'+(c?' '+c:'')+'" src="'+IMG[k]+'" alt="">',gb=k=>'<img src="'+IMG[k]+'" alt="">',ge='<img class="gi ge" src="'+IMG.eue+'" alt="EUE">';
+const G=[['Muévete por la web','Cuatro equipos, una sola web.','<i class="on">Sala</i><i>F11</i><i>FS-M</i><i>Vóley</i><i>FS-F</i><img class="ge" src="'+IMG.eue+'" alt="">',['Arriba eliges la Sala Polivalente o un deporte','Pulsa el logo '+ge+' y salta a cualquier apartado','El botón <b class="gp">Compartir</b> envía el enlace de la pestaña en la que estás']],
+['Lee la cartelera','Cada partido, de un vistazo.','<i>18:00</i><i class="on">2 - 1</i><i class="lv">● EN JUEGO</i><i class="ps">PTE DE RESULTADO</i>',['El recuadro muestra la hora hasta que se juega','<b class="gp r">● En juego</b> marca el partido que se está disputando','<b class="gp a">PTE de resultado</b> espera a que se publique el marcador','En cada partido: '+gi('share')+' compartir · '+gi('cal')+' añadir al calendario · '+gi('vota')+' votar al MVP, cuando está abierto','Pulsa el pabellón ↗ para abrir Google Maps']],
+['Mira el calendario','Los días con partido, marcados.','<i class="dd">5</i><i class="dd d2">12</i><i>31</i>'+gb('cal'),['Un círculo amarillo es un partido, un doble círculo son dos o más','Toca un día para ver los detalles',gi('cal')+' añade ese partido a tu móvil, con aviso 1 hora antes','El botón de calendario de la leyenda añade todos los partidos pendientes de golpe']],
+['Aviso de matchday','Un día antes, la cuenta atrás.','<i class="on">● MATCHDAY</i><i>05:21:40</i>',['24 horas antes de un partido salta una tarjeta con la cuenta atrás','<b class="gp">Añadir al calendario</b> te guarda el partido en el móvil','<b class="gp">Cómo llegar</b> abre el mapa del pabellón','Sale una sola vez por partido; ciérrala con ✕']],
+['Vota al MVP','Tú decides quién es el antihéroe.',gb('vota')+'<i class="on">Los antihéroes · VOTA</i>',['Si hay una votación abierta, «Los antihéroes» se pone amarillo y parpadea en el menú, con la etiqueta <b class="gp">VOTA</b>','El logo '+ge+' lleva además un punto amarillo <span class="gd"></span> parpadeante hasta que votes','Dentro de Los antihéroes, las pendientes salen arriba del todo: pulsa '+gi('vota')+' (o el mismo botón en el partido)','Elige a la jugadora o jugador']],
+['Después de votar','Un voto por partido.','<i class="on">✓ Votado</i><i>Ya has votado</i>',['El partido votado pasa a «Ya has votado», con su <b class="gp">✓ Votado</b>, al final del apartado','Un voto por partido y dispositivo','Se vota desde el pitido inicial y hasta 3 días después','Cuando no queda nada por votar, el menú vuelve a su aspecto normal']],
 ['Los Antihéroes','El ranking de la facultad.','<i class="on">1 · Paula Mediano · 47</i><i>2 · Sergio Val · 41</i>',['Suma los votos de todos sus partidos','Toca un nombre para ir a su ficha','Si juega en dos deportes, sale una sola vez']],
-['Clasificación y forma','La tabla se calcula sola.','<i>PJ</i><i>G</i><i>E</i><i>P</i><i>Pts</i><i class="on">V V E D</i>',['Tu equipo aparece resaltado en amarillo','La forma va del partido más antiguo al más reciente','V es victoria, E empate y D derrota']],
-['Goleadores y goleadoras','Quién marca más.','<i class="on">Máximo goleador</i><i>10</i><i>3 goles</i>',['Cada fila muestra el dorsal, una barra y los goles','El primero luce la etiqueta de máximo goleador o goleadora','En vóley no hay tabla de goleadores']],
-['La saga histórica','Todas las temporadas, en un sitio.','<i class="on">23/24</i><i>24/25</i><i>25/26</i><i>26/27</i>',['Pulsa la portada de una temporada','Verás sus semifinales, finales y títulos con el detalle de cada logro','Dentro, desliza para cambiar de temporada','Debajo de los logros están las fotos de la afición de esa temporada']],
-['Fotos de la afición','Entre todos, la saga completa.','<i class="sq4"></i><i class="sq4"></i><i class="sq4"></i><i class="sq4"></i>',['Entra en una temporada de La saga y baja hasta sus fotos','Pulsa Subir fotos para añadir las tuyas a esa temporada','Pulsa una foto para verla grande y descargarla','Si quieres que quitemos una, escríbenos por Instagram']],
-['Comparte tus tarjetas','Lista para tus stories.','<i class="on">Ficha</i><i>Resultado</i><i>Previa</i>',['Pulsa el botón <img class="gi" src="'+IMG.share+'" alt="compartir"> en una ficha o en un partido','Se crea una imagen lista para subir','Descárgala y compártela con el enlace directo a la web']],
-['Llévala contigo','Para no perderte ningún partido.','<i class="on">Añadir a pantalla de inicio</i><i>Compartir</i><i>QR</i>',['Menú del navegador → Añadir a pantalla de inicio','Botón Compartir y códigos QR para pasar el enlace','Síguenos en Instagram y TikTok desde el pie de la web']]];
+['Clasificación y forma','La tabla se calcula sola.','<i>PJ</i><i>G</i><i>E</i><i>P</i><i>Pts</i><i class="on">V V E D</i>',['Tu equipo aparece resaltado en amarillo','La forma va del partido más antiguo al más reciente','<b class="gp">V</b> victoria, <b class="gp a">E</b> empate y <b class="gp r">D</b> derrota']],
+['Goleadores y goleadoras','Quién marca más.','<i class="on">Máximo goleador</i><i>10</i><i>3 goles</i>',['Cada fila muestra el dorsal, una barra y los goles','El primero luce la etiqueta <b class="gp">Máximo goleador</b>','En vóley no hay tabla de goleadores']],
+['El reparto','Cada tarjeta, un jugador.',gb('gk')+gb('cap')+gb('share'),['Cada tarjeta lleva dorsal, nombre y su frase','Arriba a la izquierda: '+gi('gk')+' porteros y porteras · '+gi('cap')+' capitanes y capitanas','Arriba a la derecha, '+gi('share')+' comparte su ficha como imagen']],
+['La saga histórica','Todas las temporadas, en un sitio.','<i class="on">23/24</i><i>24/25</i><i>25/26</i><i>26/27</i>'+gb('tC')+gb('tF')+gb('tSF'),['Pulsa la portada de una temporada y desliza para cambiar de una a otra','Cada círculo es un logro: '+gi('tC')+' título · '+gi('tF')+' final · '+gi('tSF')+' semifinal','Debajo de los logros están las fotos de la afición de esa temporada']],
+['Fotos de la afición','Entre todos, la saga completa.','<i class="sq4"></i><i class="sq4"></i><i class="sq4"></i><i class="sq4"></i>',['Entra en una temporada de La saga y baja hasta sus fotos','Pulsa <b class="gp">Subir fotos</b> para añadir las tuyas a esa temporada','Pulsa una foto para verla grande y descargarla','Si quieres que quitemos una, escríbenos por Instagram']],
+['Comparte tus tarjetas','Lista para tus stories.',gb('share')+'<i class="on">Ficha</i><i>Resultado</i><i>Previa</i>',['Pulsa el botón '+gi('share')+' en una ficha o en un partido','Se crea una imagen lista para subir','Descárgala y compártela con el enlace directo a la web']],
+['Llévala contigo','Para no perderte ningún partido.','<i class="on">Añadir a pantalla de inicio</i><i>Compartir</i><i>QR</i>',['Menú del navegador ⋮ → Añadir a pantalla de inicio','El botón <b class="gp">Compartir</b> y los códigos QR pasan el enlace','Síguenos en Instagram y TikTok desde el pie de la web']]];
 let gOk=false;
 function gMarca(){const e=$('#gss'),i=Math.round(e.scrollLeft/e.clientWidth);document.querySelectorAll('#gdt i').forEach((d,j)=>d.classList.toggle('on',j===i))}
 function abrirGuia(){
