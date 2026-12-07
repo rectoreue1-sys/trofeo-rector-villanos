@@ -339,6 +339,14 @@ td.fl,th.fl{text-align:left}
 .pb .ph{display:flex;align-items:center;gap:8px;padding-right:34px;min-height:34px}.pb .ph strong{font:400 2rem Anton,Impact,sans-serif;color:var(--yellow);line-height:1}.pb .ph div{font-weight:600;font-size:.88rem;line-height:1.15}
 .pb{gap:6px}.pb .sg{display:block}.pb .st{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:3px 0}.pb .st:last-child{border-bottom:0}
 .pb .st em{font:400 1.1rem Anton,Impact,sans-serif;color:var(--yellow);line-height:1.2;order:2}.pb .st small{color:var(--dim);font-size:.76rem}
+#qn .qh{color:var(--dim);margin:0 0 14px;line-height:1.5}#qn .qf{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#qn input,#qn select{background:#0f0f0c;border:1px solid var(--line);color:var(--bone);border-radius:10px;padding:10px 12px;font:inherit;min-width:0}#qn input[type=text]{flex:1;min-width:150px}
+#qn .qb{background:var(--yellow);color:var(--black);border:0;border-radius:99px;padding:10px 18px;font:600 .9rem Inter,sans-serif;cursor:pointer}#qn .qb.s{background:none;color:var(--yellow);border:1px solid var(--yellow)}
+#qn .qm{border-top:1px solid var(--line);padding:14px 0}#qn .qt{font-weight:600}#qn .qd{color:var(--dim);font-size:.82rem;margin:2px 0 10px}
+#qn .qs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}#qn .qs input[type=number]{width:58px;text-align:center;font:400 1.4rem Anton,Impact,sans-serif;color:var(--yellow);padding:6px}#qn .qs span{flex:1 1 90px;min-width:0}#qn .qs span:last-of-type{text-align:right}
+#qn .qs select{flex:1;min-width:150px}#qn .qk{background:rgba(242,229,46,.08);border:1px dashed var(--yellow);border-radius:12px;padding:12px;margin:10px 0}#qn .qk b{font:400 1.6rem Anton,Impact,sans-serif;letter-spacing:.08em;color:var(--yellow);display:block;margin:4px 0}
+#qn .qr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}#qn .qr.yo{color:var(--yellow);font-weight:600}#qn .qr small{color:var(--dim)}#qn .qpt{color:var(--yellow);font-family:Anton,Impact,sans-serif}
+#qn .qsc{display:grid;grid-template-columns:minmax(0,1fr) 58px 12px 58px minmax(0,1fr);gap:8px}#qn .qsc span{font-size:.88rem;line-height:1.2;flex:none}#qn .qsc span:last-of-type{text-align:right}
 </style>
 </head>
 <body>
@@ -361,6 +369,11 @@ td.fl,th.fl{text-align:left}
   <section class="blk">
     <h2 id="mvp">Los Antihéroes</h2>
     <div class="card hof" id="hof"></div>
+  </section>
+
+  <section class="blk">
+    <h2 id="quiniela">La quiniela</h2>
+    <div class="card" id="qn"></div>
   </section>
 
   <section class="blk">
@@ -593,7 +606,7 @@ function indice(){
   const e=EQ.find(x=>x.id===cur);let it;
   if(!e)it=[['Calendario','s-cal'],['Equipos','s-equipos'],['Dónde jugamos','s-donde']];
   else{it=[['Cartelera','s-cartelera'],['Clasificación','s-clasif']];if(!e.sinGol)it.push([e.cat==='Femenino'?'Goleadoras':'Goleadores','s-goles']);it.push(['Calendario','s-cal'],['Reparto','s-reparto'])}
-  it.push(['Los antihéroes','mvp'],['La saga','lasaga'],['Guía de la web','guia']);
+  it.push(['Los antihéroes','mvp'],['La quiniela','quiniela'],['La saga','lasaga'],['Guía de la web','guia']);
   $('#menu').classList.toggle('votar',hayPend());
   $('#sti').textContent=e?e.nombre+' · '+e.cat:'Sala Polivalente';
   $('#sidx').innerHTML=it.map(x=>'<a href="#'+x[1]+'" data-t="'+x[1]+'"'+(x[1]==='mvp'&&hayPend()?' class="votar"':'')+'>'+x[0]+'</a>').join('');
@@ -734,10 +747,45 @@ async function cargarDatos(){
   if(rk)MVP.lista=rk.filter(x=>{const e=EQ.find(q=>q.id===x.equipo);return e&&e.plantilla.some(p=>p.n===x.jugador)}).map(x=>({n:x.jugador,e:x.equipo,v:x.votos}));
   if(fo)FOTOS=fo;
   if(vp){VPP={};vp.forEach(x=>{(VPP[x.partido_id]=VPP[x.partido_id]||[]).push(x)})}
-  refrescar();
+  refrescar();qnCargar();
 }
-function refrescar(){render(cur);nextHero();cd();hof();pintarFotos();avisoMatchday()}
+function refrescar(){render(cur);nextHero();cd();hof();pintarFotos();avisoMatchday();qnPintar()}
 
+/* ---------- Quiniela ---------- */
+var QN={clave:lsGet('qn_clave')||'',alias:lsGet('qn_alias')||'',mis:{},rank:[],ver:false,nuevo:false};
+const qnRpc=(f,j)=>sbFetch('/rest/v1/rpc/'+f,{method:'POST',json:j});
+async function qnCargar(){try{QN.rank=await sbFetch('/rest/v1/qn_ranking?select=*&limit=50')||[]}catch(e){QN.rank=[]}
+  if(QN.clave){try{const r=await qnRpc('qn_mis_pronosticos',{p_clave:QN.clave});QN.mis={};(r||[]).forEach(x=>{QN.mis[x.partido_id]={gl:x.goles_local,gv:x.goles_visitante,mvp:x.mvp}})}catch(e){}}
+  qnPintar()}
+function qnEquipos(f){const L=[];EQ.forEach(e=>(e.partidos||[]).forEach(p=>{if(p.id&&f(p))L.push({e:e,p:p})}));return L}
+function qnPts(p,m){if(!p.res)return null;const a=p.res[0],b=p.res[1],r=(m.gl===a&&m.gv===b)?3:(Math.sign(m.gl-m.gv)===Math.sign(a-b)?1:0);let x=null;if(p.ts&&Date.now()>=p.ts+3*864e5){const mv=mvpNombre(p);x=(mv&&m.mvp&&mv.split(' y ').indexOf(m.mvp)>-1)?2:0}return {r:r,x:x}}
+function qnPintar(){const el=$('#qn');if(!el||!QN)return;
+  let h='<p class="qh">Pronostica el resultado y quién será el MVP antes de que empiece el partido. <b class="gp">3</b> resultado exacto · <b class="gp">1</b> acertar quién gana · <b class="gp">2</b> acertar el MVP.</p>';
+  if(!DB.ok){el.innerHTML=h+'<p class="empty">La quiniela no está disponible ahora mismo.</p>';return}
+  if(!QN.clave){h+='<p class="lbl">Crea tu perfil</p><div class="qf"><input type="text" id="qal" maxlength="16" placeholder="Elige tu alias" aria-label="Alias"><button type="button" class="qb" data-q="reg">Crear perfil</button></div><p class="lbl" style="margin-top:16px">¿Ya tienes código?</p><div class="qf"><input type="text" id="qcl" maxlength="14" placeholder="XXXX-XXXX-XXXX" aria-label="Código de recuperación"><button type="button" class="qb s" data-q="ent">Recuperar</button></div>'}
+  else{h+='<p class="lbl">Hola, '+esc(QN.alias)+'</p>';
+    if(QN.nuevo)h+='<div class="qk">Tu código de recuperación. Guárdalo: con él recuperas tu perfil en otro móvil.<b>'+esc(QN.clave)+'</b><button type="button" class="qb s" data-q="cop">Copiar</button> <button type="button" class="qb s" data-q="ok">Ya lo he guardado</button><p class="empty" style="margin:8px 0 0;font-size:.82rem">Consejo: instala la web en tu pantalla de inicio para no perder tu perfil.</p></div>';
+    else h+='<p style="margin:0 0 6px"><button type="button" class="qb s" data-q="ver">'+(QN.ver?'Ocultar mi código':'Ver mi código')+'</button> <button type="button" class="qb s" data-q="cam">Cambiar código</button></p>'+(QN.ver?'<div class="qk"><b>'+esc(QN.clave)+'</b></div>':'');
+    const ab=qnEquipos(p=>p.ts&&p.ts>Date.now()&&!p.res&&(p.local==='Enfermería Hu'||p.vis==='Enfermería Hu')).sort((a,b)=>a.p.ts-b.p.ts);
+    h+='<p class="lbl" style="margin-top:14px">Próximos partidos</p>'+(ab.length?ab.map(x=>{const m=QN.mis[x.p.id]||{};return '<div class="qm" data-id="'+x.p.id+'"><div class="qt">'+esc(x.e.nombre+' '+x.e.cat.toLowerCase())+' · '+jl(x.p.j)+'</div><div class="qd">'+fmt(x.p.fecha)+'</div><div class="qs qsc"><span>'+esc(x.p.local)+'</span><input type="number" name="gl" min="0" max="99" inputmode="numeric" value="'+(m.gl!=null?m.gl:'')+'" aria-label="Goles de '+esc(x.p.local)+'"><b>–</b><input type="number" name="gv" min="0" max="99" inputmode="numeric" value="'+(m.gv!=null?m.gv:'')+'" aria-label="Goles de '+esc(x.p.vis)+'"><span>'+esc(x.p.vis)+'</span></div><div class="qs"><select name="mvp" aria-label="MVP"><option value="">MVP: sin elegir</option>'+x.e.plantilla.map(q=>'<option'+(m.mvp===q.n?' selected':'')+'>'+esc(q.n)+'</option>').join('')+'</select><button type="button" class="qb" data-q="sav">Guardar</button></div><p class="empty qmsg" style="margin:6px 0 0;font-size:.82rem">'+(QN.mis[x.p.id]?'Guardado ✓ Puedes cambiarlo hasta el inicio del partido.':'')+'</p></div>'}).join(''):'<p class="empty">No hay partidos abiertos ahora mismo.</p>');
+    const pa=qnEquipos(p=>QN.mis[p.id]&&!(p.ts&&p.ts>Date.now()&&!p.res)).sort((a,b)=>b.p.ts-a.p.ts);
+    if(pa.length)h+='<p class="lbl" style="margin-top:14px">Mis pronósticos</p>'+pa.map(x=>{const m=QN.mis[x.p.id],q=qnPts(x.p,m);return '<div class="qr"><span>'+esc(x.p.local)+' '+(x.p.res?x.p.res[0]+'-'+x.p.res[1]:'vs')+' '+esc(x.p.vis)+'<br><small>Tu pronóstico: '+m.gl+'-'+m.gv+(m.mvp?' · MVP '+esc(m.mvp):'')+'</small></span><span class="qpt">'+(q?'+'+(q.r+(q.x||0))+(q.x==null?'*':''):'…')+'</span></div>'}).join('')+'<p class="empty" style="font-size:.78rem;margin:6px 0 0">* Los puntos del MVP llegan cuando se cierra la votación, 3 días después del partido.</p>'}
+  h+='<p class="lbl" style="margin-top:18px">Los videntes</p>'+(QN.rank.length?QN.rank.slice(0,10).map((x,i)=>'<div class="qr'+(x.alias===QN.alias?' yo':'')+'"><span>'+(i+1)+'. '+esc(x.alias)+' <small>'+x.exactos+' exactos</small></span><span class="qpt">'+x.puntos+' pts</span></div>').join(''):'<p class="empty">Aún no hay videntes. ¡Sé el primero!</p>');
+  el.innerHTML=h}
+$('#qn').addEventListener('click',async e=>{const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q,say=t=>{const m=b.closest('.qm'),n=m&&m.querySelector('.qmsg');if(n)n.textContent=t;else alert(t)};
+  try{
+    if(a==='reg'){const al=$('#qal').value.trim();if(!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 ._-]{2,16}$/.test(al)){alert('El alias debe tener de 2 a 16 letras, números o espacios.');return}
+      try{const k=await qnRpc('qn_registrar',{p_alias:al});QN.clave=k;QN.alias=al;QN.nuevo=true;lsSet('qn_clave',k);lsSet('qn_alias',al);await qnCargar()}catch(er){alert(/alias_ocupado|duplicate/.test(er.message)?'Ese alias ya está cogido. Prueba con otro.':'No se ha podido crear el perfil.')}return}
+    if(a==='ent'){const c=$('#qcl').value.trim().toUpperCase();const al=await qnRpc('qn_entrar',{p_clave:c});if(!al){alert('No encuentro ese código. Revisa que esté bien escrito.');return}QN.clave=c;QN.alias=al;lsSet('qn_clave',c);lsSet('qn_alias',al);await qnCargar();return}
+    if(a==='cop'){try{await navigator.clipboard.writeText(QN.clave);b.textContent='Copiado ✓'}catch(er){b.textContent='Cópialo a mano'}return}
+    if(a==='ok'){QN.nuevo=false;qnPintar();return}
+    if(a==='ver'){QN.ver=!QN.ver;qnPintar();return}
+    if(a==='cam'){if(!confirm('Se creará un código nuevo y el anterior dejará de funcionar. ¿Seguimos?'))return;const k=await qnRpc('qn_cambiar_clave',{p_clave:QN.clave});QN.clave=k;lsSet('qn_clave',k);QN.nuevo=true;qnPintar();return}
+    if(a==='sav'){const m=b.closest('.qm'),id=+m.dataset.id,gl=m.querySelector('[name=gl]').value,gv=m.querySelector('[name=gv]').value,mv=m.querySelector('[name=mvp]').value;
+      if(gl===''||gv===''||+gl<0||+gv<0||+gl>99||+gv>99){say('Pon los goles de los dos equipos (de 0 a 99).');return}
+      try{await qnRpc('qn_pronosticar',{p_clave:QN.clave,p_partido:id,p_gl:+gl,p_gv:+gv,p_mvp:mv||null});QN.mis[id]={gl:+gl,gv:+gv,mvp:mv||null};say('Guardado ✓ Puedes cambiarlo hasta el inicio del partido.')}
+      catch(er){say(/partido_cerrado/.test(er.message)?'El partido ya ha empezado: no se puede cambiar.':/clave_invalida/.test(er.message)?'Tu código ya no es válido. Recupera tu perfil.':'No se ha podido guardar. Inténtalo de nuevo.')}}
+  }catch(er){alert('Ha habido un problema. Inténtalo de nuevo.')}});
 /* ---------- Votación MVP ---------- */
 function devId(){let d=lsGet('dev');if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(String(Math.random()).slice(2)+Date.now());lsSet('dev',d)}return d}
 function abierto(p){return !!(p.id&&p.ts&&p.ts<=Date.now()&&Date.now()<p.ts+3*864e5)}
@@ -916,6 +964,7 @@ const G=[['Muévete por la web','Cuatro equipos, una sola web.','<i class="on">S
 ['Aviso de matchday','Un día antes, la cuenta atrás.','<i class="on">● MATCHDAY</i><i>05:21:40</i>',['24 horas antes de un partido salta una tarjeta con la cuenta atrás','<b class="gp">Añadir al calendario</b> te guarda el partido en el móvil','<b class="gp">Cómo llegar</b> abre el mapa del pabellón','Sale una sola vez por partido; ciérrala con ✕']],
 ['Vota al MVP','Tú decides quién es el antihéroe.',gb('vota')+'<i class="on">Los antihéroes · VOTA</i>',['Si hay una votación abierta, «Los antihéroes» se pone amarillo y parpadea en el menú, con la etiqueta <b class="gp">VOTA</b>','El logo '+ge+' lleva además un punto amarillo <span class="gd"></span> parpadeante hasta que votes','Dentro de Los antihéroes, las pendientes salen arriba del todo: pulsa '+gi('vota')+' (o el mismo botón en el partido)','Elige a la jugadora o jugador']],
 ['Después de votar','Un voto por partido.','<i class="on">✓ Votado</i><i>Ya has votado</i>',['El partido votado pasa a «Ya has votado», con su <b class="gp">✓ Votado</b>, al final del apartado','Un voto por partido y dispositivo','Se vota desde el pitido inicial y hasta 3 días después','Cuando no queda nada por votar, el menú vuelve a su aspecto normal']],
+['La quiniela','Pronostica y demuestra que eres vidente.','<i class="on">2 - 1</i><i>MVP</i><i>+3 +1 +2</i>',['Crea tu perfil con un alias y guarda el código que te damos: con él recuperas tu perfil en otro móvil','Antes del pitido inicial, pon el marcador, elige al MVP y pulsa <b class="gp">Guardar</b>; puedes cambiarlo hasta que empiece el partido','Resultado exacto <b class="gp">3</b> · acertar quién gana <b class="gp">1</b> · acertar el MVP <b class="gp">2</b>','Los puntos del MVP llegan cuando se cierra la votación, 3 días después','Instala la web en tu pantalla de inicio para no perder tu perfil']],
 ['Los Antihéroes','El ranking de la facultad.','<i class="on">1 · Paula Mediano · 47</i><i>2 · Sergio Val · 41</i>',['Suma los votos de todos sus partidos','Toca un nombre para ir a su ficha','Si juega en dos deportes, sale una sola vez']],
 ['Clasificación y forma','La tabla se calcula sola.','<i>PJ</i><i>G</i><i>E</i><i>P</i><i>Pts</i><span class="f"><i class="fv">V</i><i class="fv">V</i><i class="fe">E</i><i class="fd">D</i></span>',['Tu equipo aparece resaltado en amarillo','La forma va del partido más antiguo al más reciente','<span class="f"><i class="fv">V</i></span> victoria · <span class="f"><i class="fe">E</i></span> empate · <span class="f"><i class="fd">D</i></span> derrota']],
 ['Goleadores y goleadoras','Quién marca más.','<i class="on">Máximo goleador</i><i>10</i><i>3 goles</i>',['Cada fila muestra el dorsal, una barra y los goles','El primero luce la etiqueta <b class="gp">Máximo goleador</b>','En vóley no hay tabla de goleadores']],
